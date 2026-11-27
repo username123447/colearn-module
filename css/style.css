@@ -1,0 +1,68 @@
+body {
+    font-family: "Arsenal", serif;
+    font-size: 36px;
+    color: #252E3F;
+    background-color: #F4F1DE;
+    position: absolute;
+    line-height: 120px;
+    text-align: center; 
+}
+
+.nav-list li{
+    text-decoration: none;
+}
+
+.start {
+  background-color: #c8b294;
+  background-image: url("../img/pattern2.jpg");
+  background-repeat: repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+h2 {
+    font-size: 96px;
+    text-align: center;
+}
+
+.start p {
+    font-weight: 700;
+}
+
+.about h2 {
+    font-size: 36px;
+}
+.outro-phrase {
+    font-size: 96px;
+    font-weight: 700;
+}
+
+button {
+    background-color: #252E3F;
+    color:#EEE6D3;
+}
+
+.btn-start{
+    background-color: #252E3F;
+}
+
+a {
+    text-decoration: none;
+    color:#EEE6D3;
+}
+
+.hero h2 {
+    width: 1024px;
+    height: 240px;
+    margin-top: 18px;
+    margin-left: 208px;
+    margin-right: 208px;
+}
+
+.outro-phrase {
+    width: 977px;
+    height: 240px;
+}
+
+
+
