@@ -1,68 +1,201 @@
+/* =====================================================================
+   SYNCLY — первое окно (по макету Figma, фрейм 1440 px)
+   Все размеры в em: при ширине 1440 px получаются значения из макета
+   (текст 36 px, заголовки 96 px), на узких экранах всё пропорционально
+   уменьшается. Пересчёт: px из Figma / 36 = em от базового шрифта.
+   ===================================================================== */
+
+/* ---------- Переменные темы ---------- */
+:root {
+  --bg: #EEE6D3;            /* фон страницы */
+  --text: #252E3F;          /* текст */
+  --btn-bg: #252E3F;        /* фон кнопок */
+  --btn-text: #EEE6D3;      /* текст кнопок */
+  --band: #D3BC9C;          /* цвет полосы (если картинка не загрузилась) */
+  --band-img: url("../img/pattern-light.jpg");
+
+  /* базовый и крупный шрифт: 36 px и 96 px при ширине 1440 px */
+  --fs:    clamp(16px, 2.5vw, 36px);
+  --fs-xl: clamp(36px, 6.667vw, 96px);
+}
+
+:root[data-theme="dark"] {
+  --bg: #252E3F;
+  --text: #EEE6D3;
+  --btn-bg: #EEE6D3;
+  --btn-text: #252E3F;
+  --band: #435468;
+  --band-img: url("../img/pattern-dark.png");
+}
+
+/* ---------- База ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
-    font-family: "Arsenal", serif;
-    font-size: 36px;
-    color: #252E3F;
-    background-color: #F4F1DE;
-    position: absolute;
-    line-height: 120px;
-    text-align: center; 
+  margin: 0;
+  font-family: "Arsenal", serif;
+  font-size: var(--fs);
+  line-height: 1.25;
+  color: var(--text);
+  background-color: var(--bg);
+  text-align: center;
+  transition: background-color .2s, color .2s;
 }
 
-.nav-list li{
-    text-decoration: none;
+h2, p, ul { margin: 0; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- Картинки под тему: -light для светлой, -dark для тёмной ---------- */
+.only-dark { display: none; }
+
+:root[data-theme="dark"] .only-light { display: none; }
+:root[data-theme="dark"] .only-dark  { display: block; }
+
+/* ---------- Шапка: высота 75 px, поля ~24 px ---------- */
+.main-header {
+  padding: 0.14em clamp(12px, 1.7vw, 24px) 0;
 }
 
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  max-width: 1440px;
+  margin: 0 auto;
+  height: 2.08em;                   /* 75 px */
+  border-bottom: 2px solid var(--band);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;                       /* 7 px между кнопками */
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  margin-right: auto;               /* кнопки уезжают вправо */
+}
+
+.logo      { width: 1.33em; height: 1.33em; }   /* 48 px */
+.logo-name { width: auto;   height: 2.03em; }   /* 73 px */
+
+/* ---------- Кнопки: высота 55 px, скругление 10 px ---------- */
+button,
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.53em;                   /* 55 px */
+  padding: 0 0.25em;
+  font-family: inherit;
+  font-size: 1em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--btn-text);
+  background-color: var(--btn-bg);
+  border: 0;
+  border-radius: 0.28em;            /* 10 px */
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+
+.btn-lang  { min-width: 1.67em; }                          /* 60 px  */
+.btn-login { padding: 0 1.28em; }                          /* 159 px */
+
+.btn-theme { gap: 0.17em; padding: 0 0.44em 0 0.3em; }     /* 270 px */
+.theme-icon { width: 1.33em; height: 1.33em; }
+
+.btn-start { padding: 0 0.97em; }                          /* 286 px */
+
+/* ---------- Первый экран ---------- */
+.hero {
+  padding: 0.58em 0.5em 0;          /* 21 px под линией шапки */
+  margin-bottom: 2.14em;            /* 77 px до полосы */
+}
+
+.hero h2 {
+  max-width: 10.67em;               /* 1024 px */
+  margin: 0 auto;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.25;                /* две строки = 240 px */
+}
+
+.hero p {
+  max-width: 22.5em;                /* 810 px */
+  margin: 0.14em auto 0;
+}
+
+/* ---------- Полоса «Начните свою работу» (346 px) ---------- */
 .start {
-  background-color: #c8b294;
-  background-image: url("../img/pattern2.jpg");
-  background-repeat: repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.78em;                      /* 28 px */
+  min-height: 9.61em;               /* 346 px */
+  padding: 2.17em 0.5em 0;          /* 78 px сверху */
+  background-color: var(--band);
+  background-image: var(--band-img);
+  background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
 }
 
-h2 {
-    font-size: 96px;
-    text-align: center;
+.start p {
+  max-width: 10.06em;               /* 362 px */
+  font-weight: 700;
 }
 
-.start p {
-    font-weight: 700;
+/* ---------- «Почему стоит планировать…» ---------- */
+.about {
+  padding: 2.14em 0.5em 0.64em;
 }
 
 .about h2 {
-    font-size: 36px;
+  max-width: 22em;
+  margin: 0 auto 1.1em;
+  font-size: 1em;
+  font-weight: 700;
 }
+
+.about p {
+  max-width: 28.64em;               /* 1031 px */
+  margin: 0 auto;
+}
+
+.features-list {
+  max-width: 28.4em;                /* 1022 px */
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.feature-item {
+  position: relative;
+  padding-left: 1.92em;             /* 69 px от точки до текста */
+}
+
+.feature-item::before {
+  content: "·";
+  position: absolute;
+  left: 0;
+}
+
 .outro-phrase {
-    font-size: 96px;
-    font-weight: 700;
+  max-width: 10.18em;               /* 977 px (при шрифте 96 px) */
+  margin: 1.15em auto 0;            /* ~110 px сверху (em от шрифта 96 px) */
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-button {
-    background-color: #252E3F;
-    color:#EEE6D3;
+/* ---------- Телефон ---------- */
+@media (max-width: 520px) {
+  .theme-label { display: none; }   /* остаётся только иконка */
+  .start { min-height: 11em; }
+  .hero, .about, .start { padding-left: 16px; padding-right: 16px; }
 }
-
-.btn-start{
-    background-color: #252E3F;
-}
-
-a {
-    text-decoration: none;
-    color:#EEE6D3;
-}
-
-.hero h2 {
-    width: 1024px;
-    height: 240px;
-    margin-top: 18px;
-    margin-left: 208px;
-    margin-right: 208px;
-}
-
-.outro-phrase {
-    width: 977px;
-    height: 240px;
-}
-
-
-
