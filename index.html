@@ -11,61 +11,54 @@
   <meta name="description" content="Краткое описание страницы для поисковиков и соцсетей." />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>  
-    <header class="main-header">
-            <nav class="main-nav">
-                <div class="brand">
-                        <img
-                            class="logo"
-                            src="img/logo.svg"
-                            data-light="img/logo.svg"
-                            data-dark="img/logo-dark.svg"
-                            alt="Логотип"
-                        />
-                      <img
-                            class="logo-name"
-                            src="img/logo-name.svg"
-                            data-light="img/logo-name.svg"
-                            data-dark="img/logo-name-dark.svg"
-                            alt="SYNCLY"
-                        />
-                </div>
-                <div class="header-actions">
-                    <button class="btn-lang" type="button">EN</button>
-                    <button class="theme-icon" id="theme-toggle" type="button">
-                        <img 
-                            src="img/light-dark ico.svg"
-                            data-light="img/light-dark ico.svg"
-                            data-dark="img/light-dark ico dark.svg"
-                            alt="Тема"
-                        />
-                        <span id="theme-text">Тёмная тема</span>
-                    <button class="btn-login" type="button">Войти</button>
-                </div>
-            </nav>
+<body>
+  <header class="main-header">
+    <nav class="main-nav">
+      <a class="brand" href="index.html" aria-label="SYNCLY, на главную">
+        <!-- значок: для светлой и тёмной темы разные файлы -->
+        <img src="img/logo-light.svg" alt="Логотип" class="logo only-light" width="48" height="48" />
+        <img src="img/logo-dark.svg"  alt="Логотип" class="logo only-dark"  width="48" height="48" />
+        <!-- надпись -->
+        <img src="img/logo-name-light.svg" alt="Название" class="logo-name only-light" width="151" height="73" />
+        <img src="img/logo-name-dark.svg"  alt="Название" class="logo-name only-dark"  width="151" height="73" />
+      </a>
 
-    </header>
-    <main>
-        <section class="hero">
-            <h1>Место, где команда может работать вместе</h1>
-            <p>Фиксируйте контекст, находите ответы и автоматизируйте задачи - все для вас.</p>
-        </section>
-        <section class="start">
-            <p>Начните свою работу прямо сейчас!</p>
-            <a class="btn-start" href="signup.html">Начать сейчас</a>
-        </section>
-        <section class="about">
-            <h1>Почему стоит планировать именно с нами?</h1>
-            <p>Уже всем давно стало понятно, что нужны удобные сервисы для распределения задач, но большинство платформ не совсем подходят для обычных пользователей. Однако мы решили эти проблемы и можем предложить:</p>
-            <ul class="features-list">
-                <li class="feature-item">Удобный и интуитивно понятный интерфейс</li>
-                <li class="feature-item">Быстрая и безопасная регистрация, для совместной работы</li>
-                <li class="feature-item">Поддерживаем русский и английский языки</li>
-                <li class="feature-item">Все функции абсолютно бесплатны</li>
-            </ul>
-            <div class="outro-phrase">Пользуйтесь с удовольствием</div>
-        </section>
-    </main>
-    <script src="js/script.js"></script>
+      <div class="nav-actions">
+        <button class="btn-lang" type="button">EN</button>
+        <button class="btn-theme" type="button">
+          <img src="img/theme-icon-light.svg" alt="" class="theme-icon only-light" width="48" height="48" />
+          <img src="img/theme-icon-dark.svg"  alt="" class="theme-icon only-dark"  width="48" height="48" />
+          <span class="theme-label">Тёмная тема</span>
+        </button>
+        <button class="btn-login" type="button">Войти</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Место, где команда может работать вместе</h2>
+      <p>Фиксируйте контекст, находите ответы и автоматизируйте задачи - все для вас.</p>
+    </section>
+
+    <section class="start">
+      <p>Начните свою работу прямо сейчас!</p>
+      <a class="btn-start" href="signup.html">Начать сейчас</a>
+    </section>
+
+    <section class="about">
+      <h2>Почему стоит планировать именно с нами?</h2>
+      <p>Уже всем давно стало понятно, что нужны удобные сервисы для распределения задач, но большинство платформ не совсем подходят для обычных пользователей. Однако мы решили эти проблемы и можем предложить:</p>
+      <ul class="features-list">
+        <li class="feature-item">Удобный и интуитивно понятный интерфейс</li>
+        <li class="feature-item">Быстрая и безопасная регистрация, для совместной работы</li>
+        <li class="feature-item">Поддерживаем русский и английский языки</li>
+        <li class="feature-item">Все функции абсолютно бесплатны</li>
+      </ul>
+      <div class="outro-phrase">Пользуйтесь с удовольствием</div>
+    </section>
+  </main>
+
+  <script src="js/main.js"></script>
 </body>
 </html>
