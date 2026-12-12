@@ -1,0 +1,190 @@
+/* ===== РАБОЧЕЕ ПРОСТРАНСТВО ===== */
+
+body.workspace-page {
+    margin: 0;                         /* макет без внешних полей */
+}
+
+.workspace {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text);
+    text-align: left;
+}
+
+
+/* ===== КАРТИНКИ ПОД ТЕМУ ===== */
+/* .only-light / .only-dark описаны в style.css */
+
+/* Иконки меню есть только в светлом варианте: в тёмной теме осветляем */
+:root[data-theme="dark"] .sidebar-nav img,
+:root[data-theme="dark"] .workspace-header img,
+:root[data-theme="dark"] .create-project img {
+    filter: invert(1) brightness(1.07);
+}
+
+
+/* ===== БОКОВОЕ МЕНЮ ===== */
+
+.sidebar {
+    width: 341px;                      /* было 245 */
+    flex-shrink: 0;
+
+    border: 4px solid var(--text);   /* было 2px */
+    box-sizing: border-box;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    /* отступы считаются от внешнего края сайдбара (margin -4px вытягивает шапку на рамки):
+       слева 10, справа 8, сверху 7 (из них 4 — рамка), снизу 11 до линии */
+    height: 66px;                      /* 3 + 48 + 11 + линия 4 */
+    margin: 0 -4px;
+    padding: 3px 8px 11px 10px;
+    box-sizing: border-box;
+
+    border-bottom: 4px solid var(--band);   /* продолжение линии верхней панели */
+}
+
+.sidebar-header .brand {
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-header .logo {
+    width: 48px;
+    height: 48px;
+}
+
+.sidebar-header .logo-name {
+    width: 150px;
+    height: 42px;
+}
+
+.create-project {
+    display: flex;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: none;                  /* иначе берётся тёмный фон из style.css */
+}
+
+.create-project img {
+    width: 48px;
+    height: 48px;
+}
+
+
+/* ===== НАВИГАЦИЯ ===== */
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 20px;
+}
+
+.menu-title {
+    margin: 0;
+    color: var(--band);
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 40px;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 48px;
+
+    color: var(--text);
+    font-size: 24px;
+    line-height: 30px;
+}
+
+.sidebar-nav a img {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
+
+/* ===== ОСНОВНАЯ ЧАСТЬ ===== */
+
+.workspace-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* ===== ВЕРХНЯЯ ПАНЕЛЬ ===== */
+
+.workspace-header {
+    height: 70px;                      /* = 4 (рамка сайдбара) + 66 (шапка сайдбара): линии на одном уровне */
+
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    padding: 0 20px 0 0;
+
+    border-bottom: 4px solid var(--band);
+}
+
+.workspace-header .header-actions {
+    display: flex;
+    gap: 3px;
+}
+
+.workspace-header button {
+    background: none;
+    color: var(--text);
+    padding: 0;
+    height: 48px;
+    width: 48px;
+}
+
+.workspace-header button img {
+    width: 48px;
+    height: 48px;
+}
+
+
+/* ===== ПРИВЕТСТВИЕ ===== */
+
+.workspace-content {
+    flex: 1;
+    padding: 130px 60px 40px;
+    box-sizing: border-box;
+}
+
+.welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.welcome-icon {
+    color: var(--band);
+    height: 174px;
+    width: 174px;
+}
+
+.welcome-icon img {
+    width: 174px;
+    height: 174px;
+}
+
+.welcome h1 {
+    max-width: 647px;
+    font-size: 64px;
+    line-height: 80px;
+    margin: 0;
+}

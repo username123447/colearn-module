@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1440">
+
+    <title>Рабочее пространство</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arsenal:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/workspace.css">
+</head>
+
+<body class="workspace-page">
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="../index.html" class="brand">
+                    <img src="../img/logo-light.svg" class="logo only-light" alt="SYNCLY">
+                    <img src="../img/logo-dark.svg" class="logo only-dark" alt="SYNCLY">
+                    <img src="../img/logo-name-light.svg" class="logo-name only-light" alt="">
+                    <img src="../img/logo-name-dark.svg" class="logo-name only-dark" alt="">
+                </a>
+
+                <button class="create-project" type="button"><img src="../img/icon-write-light.svg" alt="Создать проект"></button>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <p class="menu-title">Приватное</p>
+
+                <a href="#"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
+                <a href="#"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
+
+                <p class="menu-title">Командное</p>
+
+                <a href="#"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
+                <a href="#"><img src="../img/icon-document-light.svg" alt="">Документы</a>
+                <a href="#"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
+                <a href="#"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
+
+            </nav>
+
+        </aside>
+
+        <!-- Основная часть -->
+        <div class="workspace-main">
+
+            <!-- Верхняя панель -->
+            <header class="workspace-header">
+
+                <div class="header-actions">
+
+                    <button type="button" aria-label="Уведомления"><img src="../img/icon-notification-bell-light.svg" alt="Уведомления"></button>
+                    <button type="button" aria-label="Настройки приватности"><img src="../img/icon-padlock-light.svg" alt="Настройки приватности"></button>
+                    <button type="button" aria-label="Избранное"><img src="../img/icon-star-light.svg" alt="Избранное"></button>
+                    <button type="button" aria-label="Копировать ссылку"><img src="../img/icon-links-light.svg" alt="Копировать ссылку"></button>
+                    <button type="button" aria-label="Профиль"><img src="../img/icon-user-light.svg" alt="Профиль"></button>
+
+                </div>
+
+            </header>
+
+            <!-- Приветствие -->
+            <main class="workspace-content">
+
+                <div class="welcome">
+
+                    <div class="welcome-icon">
+                        <img src="../img/icon-hello-light.svg" class="only-light" alt="Приветствие">
+                        <img src="../img/icon-hello-dark.svg" class="only-dark" alt="Приветствие">
+                    </div>
+
+                    <h1>
+                        Привет, пользователь.<br>
+                        С чего начнем?
+                    </h1>
+
+                </div>
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="../js/workspace.js"></script>
+</body>
+</html>

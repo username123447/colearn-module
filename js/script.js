@@ -15,6 +15,8 @@ themeButton.addEventListener("click", function() {
 
     document.documentElement.dataset.theme = newTheme;
 
+    localStorage.setItem("theme", newTheme);
+
     const isDark = newTheme === "dark";
 
     themeText.textContent = isDark ? "Светлая тема" : "Тёмная тема";
