@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Профиль — SYNCLY</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arsenal:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/workspace.css">
+    <link rel="stylesheet" href="../css/profile.css">
+</head>
+
+<body class="workspace-page">
+    <div class="workspace">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="../index.html" class="brand">
+                    <img src="../img/logo-light.svg" class="logo only-light" alt="SYNCLY">
+                    <img src="../img/logo-dark.svg" class="logo only-dark" alt="SYNCLY">
+                    <img src="../img/logo-name-light.svg" class="logo-name only-light" alt="">
+                    <img src="../img/logo-name-dark.svg" class="logo-name only-dark" alt="">
+                </a>
+
+                <button class="create-project" type="button"><img src="../img/icon-write-light.svg" alt="Создать проект"></button>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <p class="menu-title">Приватное</p>
+
+                <a href="#"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
+                <a href="#"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
+
+                <p class="menu-title">Командное</p>
+
+                <a href="#"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
+                <a href="#"><img src="../img/icon-document-light.svg" alt="">Документы</a>
+                <a href="#"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
+                <a href="#"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
+
+            </nav>
+
+        </aside>
+
+        <!-- Основная часть -->
+        <div class="workspace-main">
+
+            <!-- Верхняя панель -->
+            <header class="workspace-header">
+
+                <div class="header-actions">
+
+                    <button type="button" aria-label="Уведомления"><img src="../img/icon-notification-bell-light.svg" alt="Уведомления"></button>
+                    <button type="button" aria-label="Настройки приватности"><img src="../img/icon-padlock-light.svg" alt="Настройки приватности"></button>
+                    <button type="button" aria-label="Избранное"><img src="../img/icon-star-light.svg" alt="Избранное"></button>
+                    <button type="button" aria-label="Копировать ссылку"><img src="../img/icon-links-light.svg" alt="Копировать ссылку"></button>
+                    <a class="profile-link" href="profile.html" aria-label="Профиль"><img src="../img/icon-user-light.svg" alt=""></a>
+
+                </div>
+
+            </header>
+
+            <main class="profile-content">
+                <a class="profile-back" href="workspace.html">← Рабочее пространство</a>
+                <section class="profile-card" aria-labelledby="profile-title">
+                    <h1 id="profile-title">Профиль</h1>
+                    <form id="profile-form">
+                        <div class="profile-row">
+                            <label for="profile-name">ФИО</label>
+                            <div class="profile-field">
+                                <input id="profile-name" name="name" value="Иванов Иван" required maxlength="100" readonly autocomplete="name">
+                                <button type="button" class="profile-edit" data-edit="profile-name" aria-label="Редактировать ФИО">✎</button>
+                            </div>
+                        </div>
+                        <div class="profile-row">
+                            <label for="profile-email">Почта</label>
+                            <div class="profile-field">
+                                <input id="profile-email" name="email" type="email" value="Ivan@gmail.com" required readonly autocomplete="email">
+                                <button type="button" class="profile-edit" data-edit="profile-email" aria-label="Редактировать почту">✎</button>
+                            </div>
+                        </div>
+                        <div class="profile-row">
+                            <label for="profile-avatar">Аватар</label>
+                            <div class="profile-avatar-field">
+                                <img id="avatar-preview" alt="Предпросмотр аватара" hidden>
+                                <label class="avatar-upload" for="profile-avatar"><span>Загрузить</span><span aria-hidden="true">＋</span></label>
+                                <input id="profile-avatar" type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden">
+                            </div>
+                        </div>
+                        <label for="profile-about">О себе</label>
+                        <div class="profile-field profile-about-field">
+                            <textarea id="profile-about" name="about" rows="5" maxlength="1000" readonly>Я новый пользователь SYNCLY!</textarea>
+                            <button type="button" class="profile-edit" data-edit="profile-about" aria-label="Редактировать информацию о себе">✎</button>
+                        </div>
+                        <div class="profile-controls" hidden>
+                            <button type="submit">Сохранить</button>
+                            <button type="button" id="profile-cancel">Отмена</button>
+                        </div>
+                        <p id="profile-status" role="status"></p>
+                    </form>
+                </section>
+                <button class="btn-theme profile-theme" type="button"><span class="theme-label">Тёмная тема</span></button>
+                <p class="profile-demo">Демонстрация интерфейса. Изменения действуют до перезагрузки страницы.</p>
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="../js/main.js"></script>
+    <script src="../js/profile.js"></script>
+</body>
+</html>

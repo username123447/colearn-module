@@ -188,3 +188,14 @@ body.workspace-page {
     line-height: 80px;
     margin: 0;
 }
+
+/* Переход на страницу профиля. */
+.workspace-header .profile-link {
+    display: flex;
+    width: 48px;
+    height: 48px;
+}
+.workspace-header .profile-link img {
+    width: 48px;
+    height: 48px;
+}
