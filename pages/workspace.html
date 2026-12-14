@@ -32,15 +32,15 @@
 
                 <p class="menu-title">Приватное</p>
 
-                <a href="#"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
-                <a href="#"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
+                <button class="sidebar-link active" data-tab="notes"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</button>
+                <button class="sidebar-link" data-tab="my-tasks"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</button>
 
                 <p class="menu-title">Командное</p>
 
-                <a href="#"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
-                <a href="#"><img src="../img/icon-document-light.svg" alt="">Документы</a>
-                <a href="#"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
-                <a href="#"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
+                <button class="sidebar-link" data-tab="chats"><img src="../img/icon-chat-light.svg" alt="">Чаты</button>
+                <button class="sidebar-link" data-tab="documents"><img src="../img/icon-document-light.svg" alt="">Документы</button>
+                <button class="sidebar-link" data-tab="tasks"><img src="../img/icon-target-light.svg" alt="">Задачи</button>
+                <button class="sidebar-link" data-tab="projects"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</button>
 
             </nav>
 
@@ -64,10 +64,10 @@
 
             </header>
 
-            <!-- Приветствие -->
+                        <!-- Приветствие -->
             <main class="workspace-content">
 
-                <div class="welcome">
+                <section class="welcome tab-content active" id="welcome">
 
                     <div class="welcome-icon">
                         <img src="../img/icon-hello-light.svg" class="only-light" alt="Приветствие">
@@ -79,7 +79,37 @@
                         С чего начнем?
                     </h1>
 
-                </div>
+                </section>
+
+                <!-- Мои заметки -->
+                <section class="tab-content" id="notes">
+                    <div id="notes-container"></div>
+                </section>
+
+                <!-- Мои задачи -->
+                <section class="tab-content" id="my-tasks">
+                    <h1>Мои задачи</h1>
+                </section>
+
+                <!-- Чаты -->
+                <section class="tab-content" id="chats">
+                    <h1>Чаты</h1>
+                </section>
+
+                <!-- Документы -->
+                <section class="tab-content" id="documents">
+                    <h1>Документы</h1>
+                </section>
+
+                <!-- Задачи -->
+                <section class="tab-content" id="tasks">
+                    <h1>Задачи</h1>
+                </section>
+
+                <!-- Проекты -->
+                <section class="tab-content" id="projects">
+                    <h1>Проекты</h1>
+                </section>
 
             </main>
 
