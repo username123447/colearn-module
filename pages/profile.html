@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/workspace.css">
     <link rel="stylesheet" href="../css/profile.css">
+  <link rel="stylesheet" href="../css/account.css">
 </head>
 
 <body class="workspace-page">
@@ -26,22 +27,23 @@
                     <img src="../img/logo-name-dark.svg" class="logo-name only-dark" alt="">
                 </a>
 
-                <button class="create-project" type="button"><img src="../img/icon-write-light.svg" alt="Создать проект"></button>
+                <a class="create-project" href="workspace.html#new-project"><img src="../img/icon-write-light.svg" alt="Создать проект"></a>
             </div>
 
             <nav class="sidebar-nav">
 
                 <p class="menu-title">Приватное</p>
 
-                <a href="#"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
-                <a href="#"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
+                <a href="workspace.html#notes"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
+                <a href="workspace.html#tasks"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
 
                 <p class="menu-title">Командное</p>
 
-                <a href="#"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
-                <a href="#"><img src="../img/icon-document-light.svg" alt="">Документы</a>
-                <a href="#"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
-                <a href="#"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
+                <a href="workspace.html#chat"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
+                <a href="workspace.html#documents"><img src="../img/icon-document-light.svg" alt="">Документы</a>
+                <a href="workspace.html#files"><img src="../img/icon-briefcase-light.svg" alt="">Файлы</a>
+                <a href="workspace.html#team-tasks"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
+                <a href="workspace.html#projects"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
 
             </nav>
 
@@ -69,18 +71,18 @@
                 <a class="profile-back" href="workspace.html">← Рабочее пространство</a>
                 <section class="profile-card" aria-labelledby="profile-title">
                     <h1 id="profile-title">Профиль</h1>
-                    <form id="profile-form">
+                    <form id="profile-form" inert>
                         <div class="profile-row">
                             <label for="profile-name">ФИО</label>
                             <div class="profile-field">
-                                <input id="profile-name" name="name" value="Иванов Иван" required maxlength="100" readonly autocomplete="name">
+                                <input id="profile-name" name="name"  required maxlength="100" readonly autocomplete="name">
                                 <button type="button" class="profile-edit" data-edit="profile-name" aria-label="Редактировать ФИО">✎</button>
                             </div>
                         </div>
                         <div class="profile-row">
                             <label for="profile-email">Почта</label>
                             <div class="profile-field">
-                                <input id="profile-email" name="email" type="email" value="Ivan@gmail.com" required readonly autocomplete="email">
+                                <input id="profile-email" name="email" type="email"  required readonly autocomplete="email">
                                 <button type="button" class="profile-edit" data-edit="profile-email" aria-label="Редактировать почту">✎</button>
                             </div>
                         </div>
@@ -94,7 +96,7 @@
                         </div>
                         <label for="profile-about">О себе</label>
                         <div class="profile-field profile-about-field">
-                            <textarea id="profile-about" name="about" rows="5" maxlength="1000" readonly>Я новый пользователь SYNCLY!</textarea>
+                            <textarea id="profile-about" name="about" rows="5" maxlength="1000" readonly></textarea>
                             <button type="button" class="profile-edit" data-edit="profile-about" aria-label="Редактировать информацию о себе">✎</button>
                         </div>
                         <div class="profile-controls" hidden>
@@ -105,13 +107,15 @@
                     </form>
                 </section>
                 <button class="btn-theme profile-theme" type="button"><span class="theme-label">Тёмная тема</span></button>
-                <p class="profile-demo">Демонстрация интерфейса. Изменения действуют до перезагрузки страницы.</p>
+                <button class="profile-theme" id="logout" type="button">Выйти из аккаунта</button>
             </main>
 
         </div>
 
     </div>
 
+    <script src="../js/api.js"></script>
+    <script src="../js/activity.js"></script>
     <script src="../js/main.js"></script>
     <script src="../js/profile.js"></script>
 </body>

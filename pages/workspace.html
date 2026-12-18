@@ -12,6 +12,7 @@
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/workspace.css">
+  <link rel="stylesheet" href="../css/account.css">
 </head>
 
 <body class="workspace-page">
@@ -25,22 +26,23 @@
                     <img src="../img/logo-name-dark.svg" class="logo-name only-dark" alt="">
                 </a>
 
-                <button class="create-project" type="button"><img src="../img/icon-write-light.svg" alt="Создать проект"></button>
+                <a class="create-project" href="workspace.html#new-project"><img src="../img/icon-write-light.svg" alt="Создать проект"></a>
             </div>
 
             <nav class="sidebar-nav">
 
                 <p class="menu-title">Приватное</p>
 
-                <a href="#"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
-                <a href="#"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
+                <a href="workspace.html#notes"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</a>
+                <a href="workspace.html#tasks"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</a>
 
                 <p class="menu-title">Командное</p>
 
-                <a href="#"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
-                <a href="#"><img src="../img/icon-document-light.svg" alt="">Документы</a>
-                <a href="#"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
-                <a href="#"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
+                <a href="workspace.html#chat"><img src="../img/icon-chat-light.svg" alt="">Чаты</a>
+                <a href="workspace.html#documents"><img src="../img/icon-document-light.svg" alt="">Документы</a>
+                <a href="workspace.html#files"><img src="../img/icon-briefcase-light.svg" alt="">Файлы</a>
+                <a href="workspace.html#team-tasks"><img src="../img/icon-target-light.svg" alt="">Задачи</a>
+                <a href="workspace.html#projects"><img src="../img/icon-briefcase-light.svg" alt="">Проекты</a>
 
             </nav>
 
@@ -87,6 +89,10 @@
 
     </div>
 
+    <script src="../js/api.js"></script>
+    <script src="../js/activity.js"></script>
     <script src="../js/workspace.js"></script>
+    <script src="../js/team.js"></script>
+    <script src="../js/entries.js"></script>
 </body>
 </html>

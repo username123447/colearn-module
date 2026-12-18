@@ -1,67 +1,70 @@
-// Демонстрация формы без сервера: персональные данные не записываются в хранилище.
-(function () {
-  const form = document.getElementById('profile-form');
-  const controls = form.querySelector('.profile-controls');
-  const status = document.getElementById('profile-status');
-  const fields = Array.from(form.querySelectorAll('[name]'));
-  const avatar = document.getElementById('profile-avatar');
-  const preview = document.getElementById('avatar-preview');
-  let saved = fields.map(field => field.value);
-  let savedAvatar = null;
-  let currentAvatar = null;
-  const urls = new Set();
-
-  function finishEditing() {
-    fields.forEach(field => { field.readOnly = true; });
-    controls.hidden = true;
+const form = document.querySelector('#profile-form');
+const controls = form.querySelector('.profile-controls');
+const statusLine = document.querySelector('#profile-status');
+const avatar = document.querySelector('#profile-avatar');
+const preview = document.querySelector('#avatar-preview');
+let saved;
+let photo;
+function restore() {
+  for (const field of form.querySelectorAll('[name]')) {
+    field.value = saved[field.name];
+    field.readOnly = true;
   }
-  function showAvatar(url) {
-    if (url) preview.src = url;
-    else preview.removeAttribute('src');
-    preview.hidden = !url;
-  }
-  form.querySelectorAll('[data-edit]').forEach(button => {
-    button.addEventListener('click', () => {
-      const field = document.getElementById(button.dataset.edit);
-      field.readOnly = false;
-      controls.hidden = false;
-      status.textContent = '';
-      field.focus();
-    });
-  });
-  avatar.addEventListener('change', () => {
-    const file = avatar.files[0];
-    if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      status.textContent = 'Выберите PNG, JPEG или WebP размером до 5 МБ.';
-      avatar.value = '';
-      return;
-    }
-    currentAvatar = URL.createObjectURL(file);
-    urls.add(currentAvatar);
-    showAvatar(currentAvatar);
+  photo = saved.avatar;
+  preview.hidden = !photo;
+  if (photo) preview.src = photo;
+  else preview.removeAttribute('src');
+  avatar.value = '';
+  controls.hidden = true;
+  statusLine.textContent = '';
+}
+form.querySelectorAll('[data-edit]').forEach(button => {
+  button.onclick = () => {
+    const field = document.getElementById(button.dataset.edit);
+    field.readOnly = false;
     controls.hidden = false;
-    status.textContent = '';
-  });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (fields.some(field => field.required && !field.value.trim())) {
-      status.textContent = 'Заполните ФИО и почту.';
-      return;
-    }
-    saved = fields.map(field => field.value.trim());
-    fields.forEach((field, index) => { field.value = saved[index]; });
-    savedAvatar = currentAvatar;
-    finishEditing();
-    status.textContent = 'Изменения применены в этой демонстрации.';
-  });
-  document.getElementById('profile-cancel').addEventListener('click', () => {
-    fields.forEach((field, index) => { field.value = saved[index]; });
-    currentAvatar = savedAvatar;
-    showAvatar(currentAvatar);
+    statusLine.textContent = '';
+    field.focus();
+  };
+});
+avatar.onchange = () => {
+  const file = avatar.files[0];
+  if (!file) return;
+  if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5242880) {
+    statusLine.textContent = 'Выберите PNG, JPEG или WebP до 5 МБ';
     avatar.value = '';
-    finishEditing();
-    status.textContent = 'Изменения отменены.';
-  });
-  window.addEventListener('pagehide', () => urls.forEach(url => URL.revokeObjectURL(url)));
-})();
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (avatar.files[0] !== file) return;
+    photo = reader.result;
+    preview.src = photo;
+    preview.hidden = false;
+    controls.hidden = false;
+    statusLine.textContent = '';
+  };
+  reader.onerror = () => {statusLine.textContent = 'Не удалось прочитать файл'};
+  reader.readAsDataURL(file);
+};
+form.onsubmit = async event => {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form));
+  form.inert = true;
+  try {
+    saved = await api('profile','PUT',{...values,avatar:photo});
+    restore();
+    statusLine.textContent = 'Профиль сохранён';
+  } catch (error) {statusLine.textContent = error.message}
+  finally {form.inert = false}
+};
+document.querySelector('#profile-cancel').onclick = restore;
+document.querySelector('#logout').onclick = async () => {
+  try {await api('logout','POST'); location.replace('/')}
+  catch (error) {statusLine.textContent = error.message}
+};
+api('profile').then(data => {
+  saved = data;
+  restore();
+  form.inert = false;
+}).catch(error => {statusLine.textContent = error.message});

@@ -10,6 +10,7 @@
   <title>SYNCLY</title>
   <meta name="description" content="Краткое описание страницы для поисковиков и соцсетей." />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/account.css">
 </head>
 <body>
   <header class="main-header">
@@ -59,6 +60,20 @@
     </section>
   </main>
 
-  <script src="js/main.js"></script>
+  <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form>
+      <button id="close" type="button" aria-label="Закрыть">×</button>
+      <h2 id="auth-title">Вход в SYNCLY</h2>
+      <input name="name" autocomplete="name" placeholder="ФИО" aria-label="ФИО" maxlength="100">
+      <input name="email" type="email" autocomplete="email" placeholder="Почта" aria-label="Почта" required>
+      <input name="password" type="password" placeholder="Пароль от 8 символов" aria-label="Пароль" minlength="8" maxlength="256" required>
+      <p role="alert"></p>
+      <button type="submit">Войти</button>
+      <button type="button" id="toggle">Зарегистрироваться</button>
+    </form>
+  </dialog>
+  <script src="js/auth.js"></script>
 </body>
 </html>
