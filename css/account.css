@@ -1,0 +1,15 @@
+#auth { width: min(460px,94vw); border: 2px solid; border-radius: 14px; color: var(--text); background: var(--bg); font-size: 24px; padding: 32px; }
+#auth::backdrop {background: #151c2d88}
+#auth form {display: grid; gap: 16px}
+#auth input,.entries textarea {font: inherit; background: var(--band); color: inherit; border: 0; border-radius: 8px; padding: 12px; min-width: 0; width: 100%}
+#auth input::placeholder,.entries textarea::placeholder {color: inherit; opacity: .8}
+#auth #close {position: absolute; right: 8px; top: 8px; width: 32px; height: 32px}
+#auth #toggle {background: transparent; color: inherit; text-decoration: underline; font-size: 20px}
+#auth p:empty,.entries p:empty {display: none}
+.workspace-content.entries {padding: 40px; font-size: 22px}
+.entries form {display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 2px solid var(--band)}
+.entries textarea {flex: 1 1 300px; resize: vertical}
+.entries input {width: 28px; height: 28px}
+.entries input:checked + textarea {text-decoration: line-through}
+.entries button {padding: 0 14px; height: 44px}
+.entries p {width: 100%; font-size: 18px}
