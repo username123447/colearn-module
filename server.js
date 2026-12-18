@@ -1,3 +1,4 @@
+import {activity} from './activity.js';
 import {teams} from './teams.js';
 import express from 'express';
 import {rateLimit} from 'express-rate-limit';
@@ -40,9 +41,12 @@ app.use((req,res,next) => {
   res.set('Content-Security-Policy', "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'");
   next();
 });
+app.get('/health',async(req,res)=>{await query('SELECT 1');res.json({ok:true})});
 app.use('/api', (req,res,next) => {
   res.set('Cache-Control','no-store');
-  if (req.method !== 'GET' && (!req.is('application/json') || req.get('Sec-Fetch-Site') === 'cross-site'))
+  const upload = req.method==='POST' && /^\/projects\/\d+\/files$/.test(req.path)
+    && req.is('application/octet-stream') && req.get('X-File-Name');
+  if (req.method !== 'GET' && ((!upload && !req.is('application/json')) || req.get('Sec-Fetch-Site') === 'cross-site'))
     return fail(res,403,'Запрос отклонён');
   req.digest = hash(req.headers.cookie?.match(/(?:^|; *)syncly=([a-f0-9]{64})(?:;|$)/)?.[1] || '');
   next();
@@ -106,23 +110,24 @@ app.put('/api/profile',express.json({limit:'7mb'}),async(req,res) => {
     [name.trim(),email.trim().toLowerCase(),about.trim(),avatar,req.uid]))[0]);
 });
 app.use('/api/projects',await teams(query));
+await activity(app,query);
 app.use('/api/:kind',express.json({limit:'64kb'}), (req,res,next) => {
   if (!['notes','tasks'].includes(req.params.kind)) return fail(res,404,'Раздел не найден');
   next();
 });
 app.get('/api/:kind',async(req,res) => {
-  res.json(await query('SELECT id,content,done FROM entries WHERE account_id=$1 AND kind=$2 ORDER BY id DESC',[req.uid,req.params.kind]));
+  res.json(await query('SELECT id,content,done,favorite FROM entries WHERE account_id=$1 AND kind=$2 ORDER BY id DESC',[req.uid,req.params.kind]));
 });
 app.post('/api/:kind',async(req,res) => {
   const content = text(req.body?.content);
   if (!content || content.length>10000) return fail(res,400,'Введите текст до 10 000 символов');
-  res.status(201).json((await query('INSERT INTO entries(account_id,kind,content) VALUES($1,$2,$3) RETURNING id,content,done',[req.uid,req.params.kind,content]))[0]);
+  res.status(201).json((await query('INSERT INTO entries(account_id,kind,content) VALUES($1,$2,$3) RETURNING id,content,done,favorite',[req.uid,req.params.kind,content]))[0]);
 });
 app.all('/api/:kind/:id',async(req,res) => {
   const {kind,id} = req.params;
   if (!/^[1-9]\d{0,8}$/.test(id)) return fail(res,404,'Запись не найдена');
   const args = [req.uid,kind,id];
-  const where = ' WHERE account_id=$1 AND kind=$2 AND id=$3 RETURNING id,content,done';
+  const where = ' WHERE account_id=$1 AND kind=$2 AND id=$3 RETURNING id,content,done,favorite';
   let rows;
   if (req.method === 'DELETE') rows = await query('DELETE FROM entries'+where,args);
   else if (req.method === 'PUT') {
@@ -142,4 +147,4 @@ app.use((err,req,res,next) => {
   fail(res,500,'Ошибка сервера');
 });
 const port = Number(process.env.PORT || 3000);
-app.listen(port,'127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port)});
+app.listen(port,process.env.BIND_ADDRESS || '127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port)});

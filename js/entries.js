@@ -3,7 +3,8 @@ const kind = location.hash.slice(1);
 const tasks = kind === 'tasks';
 window.addEventListener('hashchange', () => location.reload());
 async function render() {
-  if (['projects','new-project','chat','documents','team-tasks'].includes(kind)) {
+  if (['alerts','favorites'].includes(kind)) return renderActivity(main,kind);
+  if (['files','projects','new-project','chat','documents','team-tasks'].includes(kind)) {
     return renderTeam(main,kind);
   }
   const profile = await api('profile');
@@ -48,6 +49,8 @@ async function render() {
     row.onsubmit = event => {event.preventDefault(); update(item?'PUT':'POST')};
     if (item) {
       done.onchange = () => update('PUT');
+      row.append(star('personal',item));
+      focusEntry(row,item.id);
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.textContent = 'Удалить';

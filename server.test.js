@@ -29,7 +29,7 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
     const res = await fetch(url+'/api/'+path,{method,headers:{cookie,'Content-Type':'application/json'},
       body:method==='GET'?undefined:JSON.stringify(body)});
     assert.equal(res.status,code,path+' '+method);
-    return res.status===204 ? res.headers.get('set-cookie').split(';')[0] : res.json();
+    return res.status===204 ? res.headers.get('set-cookie')?.split(';')[0] : res.json();
   }
   const user = {name:'Тест',email:'one@example.org',password:'test-password'};
   await call('profile','GET',{},'',401);
@@ -63,6 +63,32 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
   await call(path,'PUT',doc,a,409);
   await call(path,'DELETE',updated,b,409);
   await call(path,'DELETE',updated,a);
+  const bytes = Buffer.from([0,255,42,128,22]);
+  const upload = cookie=>fetch(url+'/api/'+base+'files',{method:'POST',
+    headers:{cookie,'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent('План.txt')},body:bytes});
+  assert.equal((await upload(c)).status,404);
+  const uploaded = await upload(a);
+  assert.equal(uploaded.status,201);
+  const file = (await uploaded.json()).id;
+  const filePath = base+'files/'+file;
+  assert.equal((await fetch(url+'/api/'+filePath,{headers:{cookie:c}})).status,404);
+  const download = await fetch(url+'/api/'+filePath,{headers:{cookie:b}});
+  assert.match(download.headers.get('content-disposition'),/^attachment/);
+  assert.deepEqual(Buffer.from(await download.arrayBuffer()),bytes);
+  const favoritePath = 'favorites/team/'+file;
+  await call(favoritePath,'PUT',{favorite:true},c,404);
+  await call(favoritePath,'PUT',{favorite:true},b);
+  assert.equal((await call('favorites','GET',{},b))[0].id,file);
+  assert.deepEqual(await call('favorites','GET',{},a),[]);
+  assert.deepEqual(await call('alerts','GET',{},c),[]);
+  const alerts = await call('alerts','GET',{},b);
+  assert.equal(alerts[0].item,file);
+  await call('alerts/read','POST',{through:alerts[0].id},b,204);
+  assert.ok((await call('alerts','GET',{},b)).every(row=>row.seen));
+  assert.ok((await call('alerts','GET',{},a)).some(row=>!row.seen));
+  await call(filePath,'DELETE',{version:1},b,409);
+  await call(filePath,'DELETE',{version:1},a);
+  assert.deepEqual(await call('favorites','GET',{},b),[]);
   const profile = {name:'Иван',email:user.email,about:'Привет!',avatar:''};
   await call('profile','PUT',profile,a);
   for (const kind of ['notes','tasks']) {
@@ -79,6 +105,9 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
   assert.equal((await call('tasks','GET',{},a))[0].done,true);
   const [note] = await call('notes','GET',{},a);
   assert.equal(note.content,'saved');
+  await call('favorites/personal/'+note.id,'PUT',{favorite:true},b,404);
+  await call('favorites/personal/'+note.id,'PUT',{favorite:true},a);
+  assert.equal((await call('favorites','GET',{},a))[0].title,'saved');
   await call('notes/'+note.id,'DELETE',{},a);
   await call('logout','POST',{},a,204);
   await call('profile','GET',{},a,401);

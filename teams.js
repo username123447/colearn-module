@@ -1,3 +1,4 @@
+import {files} from './activity.js';
 import express from 'express';
 import {randomBytes, createHash} from 'node:crypto';
 
@@ -63,19 +64,21 @@ export async function teams(query) {
     res.json(await query(`SELECT id,name,id=$2 AS me FROM accounts JOIN members ON person=id
       WHERE project=$1 ORDER BY id`,[req.project,req.uid]));
   });
+  files(router,query,missing);
   router.use('/:project/:section',(req,res,next) => {
-    if (!['chat','documents','tasks'].includes(req.params.section)) return missing(res);
+    if (!['chat','documents','tasks','files'].includes(req.params.section)) return missing(res);
     next();
   });
   router.get('/:project/:section',async(req,res) => {
     const section = req.params.section;
-    const sql = `SELECT s.*,a.name FROM shared_items s JOIN accounts a ON a.id=s.author
+    const sql = `SELECT s.*,a.name,EXISTS(SELECT 1 FROM stars WHERE item=s.id AND person=$3) AS favorite FROM shared_items s JOIN accounts a ON a.id=s.author
       WHERE project=$1 AND kind=$2 ORDER BY s.id DESC`;
-    const rows = await query(sql+(section==='chat'?' LIMIT 100':''),[req.project,section]);
+    const rows = await query(sql+(section==='chat'?' LIMIT 100':''),[req.project,section,req.uid]);
     res.json(section==='chat'?rows.reverse():rows);
   });
   router.all('/:project/:section{/:item}',async(req,res) => {
     const {section,item} = req.params;
+    if (section==='files' && req.method!=='DELETE') return missing(res);
     const create = req.method==='POST';
     if (item && !/^[1-9]\d{0,8}$/.test(item)) return missing(res);
     if (create === Boolean(item) || !['POST','PUT','DELETE'].includes(req.method)

@@ -1,6 +1,6 @@
 async function renderTeam(root, route) {
   const section = route === 'team-tasks' ? 'tasks' : route;
-  const labels = {chat:'Чат',documents:'Документы',tasks:'Задачи'};
+  const labels = {files:'Файлы',chat:'Чат',documents:'Документы',tasks:'Задачи'};
   const projects = await api('projects');
   const current = projects.find(p=>String(p.id)===sessionStorage.getItem('project')) || projects[0];
   root.classList.add('team');
@@ -112,6 +112,38 @@ async function renderTeam(root, route) {
     },4000);
     return;
   }
+  if (section==='files') {
+    const form = add(root,'form');
+    const input = add(form,'input','',{type:'file',required:true});
+    input.setAttribute('aria-label','Выберите файл');
+    add(form,'small','До 10 МБ. Файл увидят все участники проекта.');
+    submit(form,'Загрузить',async()=>{
+      const file = input.files[0];
+      if (!file?.size || file.size>10485760) throw new Error('Выберите непустой файл до 10 МБ');
+      const response = await fetch('/api/'+path,{method:'POST',body:file,headers:{
+        'Content-Type':'application/octet-stream','X-File-Name':encodeURIComponent(file.name)
+      }});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      location.reload();
+    });
+    for (const item of await api(path)) {
+      const row = add(root,'article');
+      row.append(star('team',item));
+      add(row,'a',item.title,{href:'/api/'+path+'/'+item.id,download:item.title});
+      add(row,'small',' · '+item.name+' · '+time(item));
+      if (current.owner || me.id===item.author) {
+        const remove = add(row,'button','Удалить');
+        remove.onclick = async()=>{
+          if (!confirm('Удалить файл для всей команды?')) return;
+          try {await api(path+'/'+item.id,'DELETE',{version:item.version}); row.remove()}
+          catch (error) {alert(error.message)}
+        };
+      }
+      focusEntry(row,item.id);
+    }
+    return;
+  }
   const tasks = section==='tasks';
   function editor(item) {
     const box = document.createElement('details');
@@ -126,6 +158,10 @@ async function renderTeam(root, route) {
     }
     describe();
     const form = add(box,'form');
+    if (item) {
+      form.append(star('team',item));
+      focusEntry(box,item.id);
+    }
     const title = field(form,'Название',150);
     title.value = item?.title || '';
     const content = field(form,tasks?'Описание':'Текст документа',tasks?4000:40000,'textarea');

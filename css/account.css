@@ -34,3 +34,12 @@
 .team summary {cursor:pointer; font-weight:bold}
 .chat-log {height:55vh; overflow:auto}
 .chat-log p {white-space:pre-wrap}
+.header-actions [data-count] {position:relative}
+.header-actions [data-count]:not([data-count=""])::after {
+  content:attr(data-count); position:absolute; top:-4px; right:-3px;
+  background:#963b32; color:white; padding:3px 6px; font-size:15px; border-radius:20px;
+}
+.team .star,.entries .star {color:var(--text); background:transparent; padding:4px 10px; font:32px/1 sans-serif}
+.team article a {text-decoration:underline; text-underline-offset:4px}
+.team article button:not(.star) {font-size:18px; margin-left:12px}
+.highlight {outline:3px solid var(--line); outline-offset:3px}
