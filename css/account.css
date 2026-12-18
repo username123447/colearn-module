@@ -13,3 +13,24 @@
 .entries input:checked + textarea {text-decoration: line-through}
 .entries button {padding: 0 14px; height: 44px}
 .entries p {width: 100%; font-size: 18px}
+
+.workspace-content.team {padding: 36px 5%; font-size: 23px; overflow-wrap: anywhere}
+.team-top,.team form,.team nav {display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin:18px 0}
+.team-top {justify-content:space-between}
+.team h1,.team h3 {margin:0}
+.team nav a {text-decoration:underline; text-underline-offset:5px}
+.team input:not([type=checkbox]),.team select,.team textarea {
+  background:var(--band); border:0; border-radius:8px; padding:10px 14px;
+  color:inherit; font:inherit; min-width:0; max-width:100%;
+}
+.team input:not([type=checkbox]) {flex:1 1 270px}
+.team textarea {width:100%; resize:vertical}
+.team input::placeholder,.team textarea::placeholder {color:inherit; opacity:.8}
+.team select {max-width:380px}
+.team button {height:auto; padding:12px 18px}
+.team form p,.team form small {width:100%}
+.team form p:empty {display:none}
+.team details,.team article {border-bottom:2px solid var(--band); padding:16px 0}
+.team summary {cursor:pointer; font-weight:bold}
+.chat-log {height:55vh; overflow:auto}
+.chat-log p {white-space:pre-wrap}

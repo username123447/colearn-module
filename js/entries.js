@@ -3,6 +3,9 @@ const kind = location.hash.slice(1);
 const tasks = kind === 'tasks';
 window.addEventListener('hashchange', () => location.reload());
 async function render() {
+  if (['projects','new-project','chat','documents','team-tasks'].includes(kind)) {
+    return renderTeam(main,kind);
+  }
   const profile = await api('profile');
   if (!['notes','tasks'].includes(kind)) {
     main.querySelector('h1').textContent = 'Привет, ' + profile.name + '! С чего начнём?';

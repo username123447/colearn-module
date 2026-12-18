@@ -1,3 +1,4 @@
+import {teams} from './teams.js';
 import express from 'express';
 import {rateLimit} from 'express-rate-limit';
 import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto';
@@ -104,6 +105,7 @@ app.put('/api/profile',express.json({limit:'7mb'}),async(req,res) => {
   res.json((await query('UPDATE accounts SET name=$1,email=$2,about=$3,avatar=$4 WHERE id=$5 RETURNING '+publicFields,
     [name.trim(),email.trim().toLowerCase(),about.trim(),avatar,req.uid]))[0]);
 });
+app.use('/api/projects',await teams(query));
 app.use('/api/:kind',express.json({limit:'64kb'}), (req,res,next) => {
   if (!['notes','tasks'].includes(req.params.kind)) return fail(res,404,'Раздел не найден');
   next();
