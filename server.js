@@ -1,3 +1,8 @@
+import {assignedTasks} from './kanban.js';
+import {createServer} from 'node:http';
+import {realtime} from './realtime.js';
+import {registerTasks} from './tasks.js';
+import {registerNotes} from './notes.js';
 import {activity} from './activity.js';
 import {teams} from './teams.js';
 import express from 'express';
@@ -26,6 +31,13 @@ await query(`CREATE TABLE IF NOT EXISTS entries (
   done boolean NOT NULL DEFAULT false
 )`);
 
+await query(`ALTER TABLE entries
+  ADD COLUMN IF NOT EXISTS title text,
+  ADD COLUMN IF NOT EXISTS annotation text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS created_at timestamptz,
+  ADD COLUMN IF NOT EXISTS formatting jsonb`);
+await query('ALTER TABLE entries ALTER COLUMN created_at SET DEFAULT now()');
+
 const app = express();
 app.disable('x-powered-by');
 const hash = token => createHash('sha256').update(token).digest('hex');
@@ -42,13 +54,22 @@ app.use((req,res,next) => {
   next();
 });
 app.get('/health',async(req,res)=>{await query('SELECT 1');res.json({ok:true})});
+function sessionDigest(header) {
+  return hash(header?.match(/(?:^|; *)syncly=([a-f0-9]{64})(?:;|$)/)?.[1] || '');
+}
+async function findSession(digest) {
+  const [session] = await query('SELECT account_id,expires FROM sessions WHERE digest=$1 AND expires>now()',[digest]);
+  return session;
+}
+const server = createServer(app);
+const events = realtime(server,query,sessionDigest,findSession);
 app.use('/api', (req,res,next) => {
   res.set('Cache-Control','no-store');
-  const upload = req.method==='POST' && /^\/projects\/\d+\/files$/.test(req.path)
+  const upload = req.method==='POST' && /^\/(?:tasks\/\d+|projects\/\d+(?:\/chat|\/(?:direct|tasks)\/\d+)?)\/files$/.test(req.path)
     && req.is('application/octet-stream') && req.get('X-File-Name');
   if (req.method !== 'GET' && ((!upload && !req.is('application/json')) || req.get('Sec-Fetch-Site') === 'cross-site'))
     return fail(res,403,'Запрос отклонён');
-  req.digest = hash(req.headers.cookie?.match(/(?:^|; *)syncly=([a-f0-9]{64})(?:;|$)/)?.[1] || '');
+  req.digest = sessionDigest(req.headers.cookie);
   next();
 });
 const limit = rateLimit({windowMs:600000,limit:30,message:{error:'Слишком много попыток. Попробуйте позже.'}});
@@ -75,15 +96,17 @@ app.post(['/api/register','/api/login'], limit, express.json({limit:'4kb'}), asy
   }
   const token = randomBytes(32).toString('hex');
   await query('DELETE FROM sessions WHERE expires<=now() OR digest=$1',[req.digest]);
+  events.revoke(req.digest);
   await query("INSERT INTO sessions VALUES($1,$2,now()+interval '7 days')",[hash(token),id]);
   res.cookie('syncly',token,{...cookie,maxAge:604800000}).sendStatus(204);
 });
 app.post('/api/logout', async(req,res) => {
   await query('DELETE FROM sessions WHERE digest=$1',[req.digest]);
+  events.revoke(req.digest);
   res.clearCookie('syncly',cookie).sendStatus(204);
 });
 app.use('/api', async(req,res,next) => {
-  const [session] = await query('SELECT account_id FROM sessions WHERE digest=$1 AND expires>now()',[req.digest]);
+  const session = await findSession(req.digest);
   if (!session) return fail(res,401,'Войдите в аккаунт');
   req.uid = session.account_id;
   next();
@@ -109,35 +132,11 @@ app.put('/api/profile',express.json({limit:'7mb'}),async(req,res) => {
   res.json((await query('UPDATE accounts SET name=$1,email=$2,about=$3,avatar=$4 WHERE id=$5 RETURNING '+publicFields,
     [name.trim(),email.trim().toLowerCase(),about.trim(),avatar,req.uid]))[0]);
 });
-app.use('/api/projects',await teams(query));
-await activity(app,query);
-app.use('/api/:kind',express.json({limit:'64kb'}), (req,res,next) => {
-  if (!['notes','tasks'].includes(req.params.kind)) return fail(res,404,'Раздел не найден');
-  next();
-});
-app.get('/api/:kind',async(req,res) => {
-  res.json(await query('SELECT id,content,done,favorite FROM entries WHERE account_id=$1 AND kind=$2 ORDER BY id DESC',[req.uid,req.params.kind]));
-});
-app.post('/api/:kind',async(req,res) => {
-  const content = text(req.body?.content);
-  if (!content || content.length>10000) return fail(res,400,'Введите текст до 10 000 символов');
-  res.status(201).json((await query('INSERT INTO entries(account_id,kind,content) VALUES($1,$2,$3) RETURNING id,content,done,favorite',[req.uid,req.params.kind,content]))[0]);
-});
-app.all('/api/:kind/:id',async(req,res) => {
-  const {kind,id} = req.params;
-  if (!/^[1-9]\d{0,8}$/.test(id)) return fail(res,404,'Запись не найдена');
-  const args = [req.uid,kind,id];
-  const where = ' WHERE account_id=$1 AND kind=$2 AND id=$3 RETURNING id,content,done,favorite';
-  let rows;
-  if (req.method === 'DELETE') rows = await query('DELETE FROM entries'+where,args);
-  else if (req.method === 'PUT') {
-    const content = text(req.body?.content);
-    if (!content || content.length>10000 || typeof req.body.done !== 'boolean') return fail(res,400,'Проверьте текст записи');
-    rows = await query('UPDATE entries SET content=$4,done=$5'+where,[...args,content,kind==='tasks' && req.body.done]);
-  } else return res.sendStatus(405);
-  if (!rows.length) return fail(res,404,'Запись не найдена');
-  res.json(rows[0]);
-});
+app.use('/api/projects',await teams(query,events));
+await activity(app,query,events);
+registerNotes(app,query);
+app.get('/api/tasks/assigned',assignedTasks(query));
+await registerTasks(app,query);
 for (const dir of ['js','css','img','pages','components']) app.use('/'+dir,express.static(resolve(dir)));
 app.get(['/','/index.html'],(req,res)=>res.sendFile(resolve('index.html')));
 app.use((err,req,res,next) => {
@@ -147,4 +146,4 @@ app.use((err,req,res,next) => {
   fail(res,500,'Ошибка сервера');
 });
 const port = Number(process.env.PORT || 3000);
-app.listen(port,process.env.BIND_ADDRESS || '127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port)});
+server.listen(port,process.env.BIND_ADDRESS || '127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port)});
