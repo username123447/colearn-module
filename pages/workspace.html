@@ -12,6 +12,7 @@
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/workspace.css">
+    <link rel="stylesheet" href="../css/notes.css">
 </head>
 
 <body class="workspace-page">
@@ -32,7 +33,7 @@
 
                 <p class="menu-title">Приватное</p>
 
-                <button class="sidebar-link active" data-tab="notes"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</button>
+                <button class="sidebar-link" data-tab="notes"><img src="../img/icon-writing-light.svg" alt="">Мои заметки</button>
                 <button class="sidebar-link" data-tab="my-tasks"><img src="../img/icon-checklist-light.svg" alt="">Мои задачи</button>
 
                 <p class="menu-title">Командное</p>
@@ -58,7 +59,7 @@
                     <button type="button" aria-label="Настройки приватности"><img src="../img/icon-padlock-light.svg" alt="Настройки приватности"></button>
                     <button type="button" aria-label="Избранное"><img src="../img/icon-star-light.svg" alt="Избранное"></button>
                     <button type="button" aria-label="Копировать ссылку"><img src="../img/icon-links-light.svg" alt="Копировать ссылку"></button>
-                    <button type="button" aria-label="Профиль"><img src="../img/icon-user-light.svg" alt="Профиль"></button>
+                    <a class="profile-link" href="profile.html" aria-label="Профиль"><img src="../img/icon-user-light.svg" alt=""></a>
 
                 </div>
 
@@ -118,5 +119,6 @@
     </div>
 
     <script src="../js/workspace.js"></script>
+    <script src="../js/notes.js"></script>
 </body>
 </html>

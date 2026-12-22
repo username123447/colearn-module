@@ -1,0 +1,336 @@
+:root[data-theme="light"] {
+    --notes-button-bg: #D4BFA0;
+    --notes-button-text: #252E3F;
+    --notes-editor-border: #D4BFA0;
+}
+
+:root[data-theme="dark"] {
+    --notes-button-bg: #465268;
+    --notes-button-text: #EEE6D3;
+    --notes-editor-border: #EEE6D3;
+}
+
+:root[data-theme="light"] {
+    --notes-button-bg: #D4BFA0;
+    --notes-button-text: #252E3F;
+    --notes-editor-border: #D4BFA0;
+
+    --notes-size-bg: #CFBA9B;
+    --notes-size-text: #252E3F;
+}
+
+:root[data-theme="dark"] {
+    --notes-button-bg: #465268;
+    --notes-button-text: #EEE6D3;
+    --notes-editor-border: #EEE6D3;
+
+    --notes-size-bg: #465268;
+    --notes-size-text: #EEE6D3;
+}
+
+/* Пустое состояние заметок */
+
+.notes-empty {
+    display: flex;
+    flex-direction: column;
+
+    /* Выравнивание по левому краю */
+    align-items: flex-start;
+
+    /* Расположение сверху с отступом */
+    justify-content: flex-start;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    box-sizing: border-box;
+
+    /* Отступ от верхнего и левого края */
+    padding: 225px 0 0 25px;
+
+    gap: 2px;
+}
+
+.notes-empty h1 {
+    margin: 0;
+}
+
+.notes-empty .create-note-btn {
+    position: static;
+    width: 352px;
+    height: 44px;
+    padding: 0 12px;
+
+    background-color: var(--notes-button-bg);
+    color: var(--notes-button-text);
+
+    border: none;
+    border-radius: 9px;
+
+    cursor: pointer;
+}
+.note-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    gap: 8px;
+}
+
+
+/* ========================================
+   РАЗМЕРЫ ВКЛАДКИ ЗАМЕТОК
+======================================== */
+
+.workspace:has(#notes.active) {
+    height: 100vh;
+}
+
+.workspace:has(#notes.active) .workspace-main {
+    min-height: 0;
+}
+
+.workspace-content:has(#notes.active) {
+    min-height: 0;
+    padding: 20px 29px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#notes.active {
+    height: 100%;
+    min-height: 0;
+}
+
+#notes-container {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* ========================================
+   ПАНЕЛЬ ФОРМАТИРОВАНИЯ
+======================================== */
+
+.note-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    gap: 8px;
+}
+
+.note-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 58px;
+    gap: 10px;
+}
+
+.note-formatting {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+}
+
+/* Кнопки B, I, U, ab */
+
+.note-formatting button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 29px;
+    height: 50px;
+    padding: 0;
+
+    border: none;
+    background: none;
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 48px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+.note-formatting button[data-command="bold"] {
+    width: 34px;
+}
+
+.note-formatting button[data-command="italic"] {
+    width: 37px;
+}
+
+.note-formatting button[data-command="underline"] {
+    width: 29px;
+}
+
+.note-formatting button[data-command="strikeThrough"] {
+    width: 54px;
+}
+
+.note-formatting select option {
+    background-color: var(--notes-button-bg);
+    color: var(--notes-button-text);
+}
+
+/* ========================================
+   ПЕРЕКЛЮЧАТЕЛЬ РАЗМЕРА ТЕКСТА
+======================================== */
+
+.note-size-control {
+    position: relative;
+
+    width: 80px;
+    height: 36px;
+    flex-shrink: 0;
+
+    background-color: var(--notes-size-bg);
+    border-radius: 9px;
+}
+
+.note-size-control select {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+
+    padding: 0 25px 0 8px;
+
+    background: transparent;
+    color: var(--notes-size-text);
+
+    border: none;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 20px;
+    line-height: 1;
+
+    text-align: center;
+    text-align-last: center;
+
+    cursor: pointer;
+    outline: none;
+}
+
+.note-size-control select option {
+    background-color: var(--notes-size-bg);
+    color: var(--notes-size-text);
+}
+
+
+/* Две собственные стрелки */
+
+.note-size-arrows {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    pointer-events: none;
+}
+
+.note-size-arrows .arrow-up {
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 7px solid var(--notes-size-text);
+}
+
+.note-size-arrows .arrow-down {
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--notes-size-text);
+}
+
+
+
+/* ========================================
+   КНОПКА ГОТОВО
+======================================== */
+
+.note-done-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    flex-shrink: 0;
+
+    width: 158px;
+    height: 38px;
+    padding: 0;
+
+    background-color: var(--notes-button-bg);
+    color: var(--notes-button-text);
+
+    border: none;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+
+    text-align: center;
+    cursor: pointer;
+}
+
+/* ========================================
+   ПОЛЕ РЕДАКТОРА
+======================================== */
+
+.note-editor {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    background-color: var(--bg);
+    color: var(--text);
+
+    border: 4px solid var(--notes-editor-border);
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.5;
+
+    outline: none;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.note-editor:empty::before {
+    content: attr(data-placeholder);
+    color: var(--band);
+}
+
+.italic-placeholder {
+    font-size: 48px;
+    line-height: 1;
+}

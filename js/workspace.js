@@ -26,5 +26,10 @@ tabButtons.forEach(button => {
         const tabId = this.dataset.tab;
         document.getElementById(tabId).classList.add("active");
 
+        // Если ни один раздел не активен, показываем приветствие
+        if (!document.querySelector(".tab-content.active")) {
+            document.getElementById("welcome").classList.add("active");
+        }
+
     });
 });
