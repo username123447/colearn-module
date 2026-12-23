@@ -58,9 +58,9 @@
 
 .notes-empty .create-note-btn {
     position: static;
-    width: 352px;
-    height: 44px;
-    padding: 0 12px;
+    width: 376px;
+    height: 55px;
+    padding: 5px 12px;
 
     background-color: var(--notes-button-bg);
     color: var(--notes-button-text);
@@ -92,8 +92,8 @@
 }
 
 .workspace-content:has(#notes.active) {
+    padding: 20px 29px 12px;             
     min-height: 0;
-    padding: 20px 29px;
     box-sizing: border-box;
     overflow: hidden;
 }
@@ -188,6 +188,8 @@
 
 .note-size-control {
     position: relative;
+    display: flex;
+    align-items: center;
 
     width: 80px;
     height: 36px;
@@ -197,31 +199,16 @@
     border-radius: 9px;
 }
 
+/* настоящий select: невидимый, но кликабельный на всю область */
 .note-size-control select {
-    appearance: none;
-    -webkit-appearance: none;
-
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    box-sizing: border-box;
-
-    padding: 0 25px 0 8px;
-
-    background: transparent;
-    color: var(--notes-size-text);
-
-    border: none;
-    border-radius: 9px;
-
-    font-family: inherit;
-    font-size: 20px;
-    line-height: 1;
-
-    text-align: center;
-    text-align-last: center;
-
+    margin: 0;
+    opacity: 0;
     cursor: pointer;
-    outline: none;
+    font-size: 20px;
 }
 
 .note-size-control select option {
@@ -229,43 +216,37 @@
     color: var(--notes-size-text);
 }
 
-
-/* Две собственные стрелки */
-
-.note-size-arrows {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    transform: translateY(-50%);
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-
+/* число, которое видит пользователь */
+.note-size-value {
+    padding-left: 12px;
+    color: var(--notes-size-text);
+    font-size: 32px;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
     pointer-events: none;
 }
 
-.note-size-arrows .arrow-up {
-    width: 0;
-    height: 0;
-
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-bottom: 7px solid var(--notes-size-text);
-}
-
-.note-size-arrows .arrow-down {
-    width: 0;
-    height: 0;
-
-    border-left: 6px solid transparent;
-    border-right: 6px solid transparent;
-    border-top: 7px solid var(--notes-size-text);
+.note-size-control:focus-within {
+    outline: 2px solid var(--text);      /* фокус с клавиатуры */
+    outline-offset: 2px;
 }
 
 
+/* Две собственные стрелки */
+
+.note-size-arrows { position: absolute; inset: 0; pointer-events: none; }
+
+.note-size-arrows img {
+    position: absolute;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+}
+
+.note-size-arrows .arrow-up   { top: -2px;  transform: scaleY(-1); }
+.note-size-arrows .arrow-down { top: 15px; }
+
+:root[data-theme="dark"] .note-size-arrows img { filter: invert(1) brightness(1.07); }
 
 /* ========================================
    КНОПКА ГОТОВО
@@ -330,7 +311,3 @@
     color: var(--band);
 }
 
-.italic-placeholder {
-    font-size: 48px;
-    line-height: 1;
-}
