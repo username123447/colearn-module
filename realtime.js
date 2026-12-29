@@ -95,7 +95,11 @@ export function realtime(server,query,sessionDigest,findSession) {
   });
 
   return {
+    close:()=>io.close(),
     online,
+    board(project,collection,action,row) {
+      io.to(projectRoom(project)).emit('whiteboard:changed',{project,collection,action,row});
+    },
     evaluation(project,recipients,evaluation) {
       for (const uid of recipients) {
         io.to(userRoom(uid)).emit('evaluation:assigned',{project,evaluation});

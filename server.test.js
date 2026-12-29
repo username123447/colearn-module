@@ -10,9 +10,9 @@ import {join} from 'node:path';
 test('registration, persistence, logout and private records', {timeout:60000}, async t => {
   const dir = await mkdtemp(join(tmpdir(),'syncly-'));
   let child, url;
-  async function start() {
+  async function start(mode='test') {
     child = spawn(process.execPath,['server.js'],{
-      env:{...process.env,DATABASE_URL:'',DATA_DIR:dir,PORT:'0',NODE_ENV:'test'},
+      env:{...process.env,DATABASE_URL:'',DATA_DIR:dir,PORT:'0',BIND_ADDRESS:'127.0.0.1',NODE_ENV:mode},
       stdio:['ignore','pipe','inherit']
     });
     const [output] = await Promise.race([
@@ -59,6 +59,7 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
   const task = await call(base+'tasks','POST',{title:'Task',assignee},a,201);
   await call(base+'tasks/'+task.id,'PUT',{...task,done:true},b);
   assert.equal((await call(base+'tasks','GET',{},a))[0].done,true);
+  const persisted = await call(base+'whiteboard/nodes','POST',{kind:'latex',x:0,y:-4,text:'x^2'},a,201);
   const message = await call(base+'chat','POST',{content:'Привет'},b,201);
   assert.equal((await call(base+'chat','GET',{},a))[0].content,'Привет');
   const doc = await call(base+'documents','POST',{title:'План',content:'1'},a,201);
@@ -122,6 +123,7 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
   }
   await stop();
   await start();
+  assert.equal((await call(base+'whiteboard','GET',{},a)).nodes[0].data.text,'x^2');
   assert.deepEqual(await call('profile','GET',{},a),profile);
   assert.equal((await call('tasks','GET',{},a))[0].done,true);
   const [note] = await call('notes','GET',{},a);
@@ -277,6 +279,59 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
     assert.equal((await deleted).id,work.id);
     assert.deepEqual(leaks,[]);
 
+    const boardPath = path+'whiteboard';
+    const nodes = boardPath+'/nodes';
+    const edges = boardPath+'/edges';
+    const analytics = path+'analytics';
+    await t.test('project progress, assignment, UTC deadlines and activity',async()=>{
+      await call(analytics,'GET',{},c,404);
+      await call(analytics+'?days=0','GET',{},a,400);
+      assert.equal((await call(analytics,'GET',{},a)).tasks.progress,null);
+      const late = await call(path+'tasks','POST',{title:'Late',due_date:'2000-01-01',confirm_past:true},a,201);
+      const done = await call(path+'tasks','POST',{title:'Done',assignee,status:'done'},a,201);
+      const report = await call(analytics+'?days=1','GET',{},b);
+      assert.equal(report.tasks.progress,50);
+      assert.equal(report.tasks.unassigned,1);
+      assert.equal(report.tasks.overdue,1);
+      assert.equal(report.members.find(m=>m.id===assignee).tasks.progress,100);
+      assert.ok(report.activity.some(x=>x.kind==='tasks' && x.count>=2));
+      for (const t of [late,done]) await call(path+'tasks/'+t.id,'DELETE',{version:t.version},a);
+    });
+    await t.test('whiteboard isolation, concurrent edits and linked task lifecycle',async()=>{
+      const sticky = {kind:'sticky',x:12,y:-7,text:'Idea'};
+      await call(boardPath,'GET',{},c,404);
+      await call(nodes,'POST',{...sticky,x:'0'},a,400);
+      await call(nodes,'POST',{...sticky,kind:'task',task:task.id,text:''},a,404);
+      const change = next(member,'whiteboard:changed');
+      const n = await call(nodes,'POST',sticky,a,201);
+      assert.deepEqual((await change).row,n);
+      const route = nodes+'/'+n.id;
+      const writes = await Promise.all([a,b].map((cookie,x)=>fetch(url+'/api/'+route,{
+        method:'PATCH',headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify({x,version:1})
+      })));
+      assert.deepEqual(writes.map(r=>r.status).sort(),[200,409]);
+      await call(route,'PATCH',{version:2,kind:'task'},b,400);
+      await call(route,'DELETE',{version:2},b,403);
+      await call(base+'whiteboard/nodes/'+n.id,'PATCH',{version:2,y:100},a,404);
+      const t = await call(path+'tasks','POST',{title:'Linked'},a,201);
+      const card = {kind:'task',task:t.id,x:10,y:15};
+      const linked = await call(nodes,'POST',card,b,201);
+      await call(nodes,'POST',card,b,409);
+      const pair = {source:n.id,target:linked.id};
+      await call(edges,'POST',{...pair,target:persisted.id},a,409);
+      await call(edges,'POST',{...pair,target:n.id},a,400);
+      const edge = await call(edges,'POST',pair,a,201);
+      await call(edges,'PATCH',{},a,404);
+      await call(edges+'/'+edge.id,'PATCH',{version:1,label:'next'},b);
+      const moved = await call(path+'tasks/'+t.id,'PATCH',{version:t.version,status:'review'},a);
+      const snapshot = await call(boardPath,'GET',{},b);
+      assert.equal(snapshot.nodes[1].card.status,'review');
+      assert.equal(snapshot.edges[0].label,'next');
+      await call(path+'tasks/'+t.id,'DELETE',{version:moved.version},a);
+      await call(route,'DELETE',{version:2},a);
+      assert.deepEqual(await call(boardPath,'GET',{},a),{nodes:[],edges:[]});
+      assert.deepEqual(leaks,[]);
+    });
     await t.test('kanban board, versions, history and attachments',async () => {
       const tasks = path+'tasks';
       const board = path+'kanban';
@@ -470,6 +525,8 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
       await call(base+'evaluations','GET',{},c,404);
       await call(path+'members/'+peer,'PATCH',{role:'observer'},a);
       await call(grading,'GET',{},c,403);
+      await call(nodes,'POST',{kind:'text',x:1,y:2},c,403);
+      await call(boardPath,'GET',{},c);
       for (const change of [{criteria:[]},{criteria:[{name:'A',weight:99}]},
         {criteria:[{name:'A',weight:100,scale:7}]},{assignments:[pair,pair]},
         {assignments:[{...pair,target:assignee}]},{assignments:[{...pair,reviewer:peer}]},
@@ -504,6 +561,7 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
       await call(save+assignee,'PUT',draft,a,409);
       await call(save+assignee,'PUT',{...submit,scores:{1:5,2:5,3:5,4:5,5:5},comment:'good'},c);
       await call(route+'/results','GET',{},a,409);
+      assert.deepEqual((await call(analytics,'GET',{},a)).rounds,[]);
       await call(route+'/close','POST',{},b,403);
       await call(route+'/close','POST',{},a);
       await call(save+leader,'PUT',submit,b,409);
@@ -540,6 +598,19 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
       await call(active+'/reviews/'+leader,'PUT',submit,b,409);
       assert.equal((await call(active,'GET',{},b)).assignments[0].status,'missed');
       assert.equal((await call(active+'/results','GET',{},a)).results[0].missed,1);
+      await call(path+'members/'+peer,'PATCH',{role:'member'},a);
+    });
+    await t.test('analytics respects evaluation privacy and excludes private chat',async()=>{
+      const report = await call(analytics,'GET',{},a);
+      assert.equal(report.rounds.length,2);
+      assert.equal(report.rounds[0].results.find(x=>x.target===assignee).percent,80);
+      assert.ok(!report.activity.some(x=>x.kind==='direct'));
+      assert.doesNotMatch(JSON.stringify(report.rounds),/reviewer|comment|secret/);
+      const own = await call(analytics,'GET',{},b);
+      assert.equal(own.rounds.length,1);
+      assert.deepEqual(own.rounds[0].results.map(x=>x.target),[assignee]);
+      await call(path+'members/'+peer,'PATCH',{role:'observer'},a);
+      assert.deepEqual((await call(analytics,'GET',{},c)).rounds,[]);
       await call(path+'members/'+peer,'PATCH',{role:'member'},a);
     });
     await t.test('project roles, moderation, invitations and immediate removal',async () => {
@@ -654,4 +725,22 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
   await call('profile','GET',{},a,401);
   await call('login','POST',{...user,password:'wrong-pass'},'',401);
   await call('login','POST',user,'',204);
+  await t.test('production boot, health, secure session and private files',async()=>{
+    await stop();
+    await start('production');
+    assert.equal((await fetch(url+'/health')).status,200);
+    for (const resource of ['/server.js','/.env','/whiteboard.js','/.git/config']) {
+      assert.equal((await fetch(url+resource)).status,404);
+    }
+    const login = await fetch(url+'/api/login',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(user)});
+    assert.equal(login.status,204);
+    const cookie = login.headers.get('set-cookie');
+    for (const flag of ['Secure','HttpOnly','SameSite=Lax']) assert.ok(cookie.includes(flag));
+    assert.equal(login.headers.get('cache-control'),'no-store');
+    const denied = await fetch(url+'/api/projects',{method:'POST',headers:{
+      'Content-Type':'application/json',cookie:cookie.split(';')[0],'Sec-Fetch-Site':'cross-site'
+    },body:JSON.stringify({title:'Invalid'})});
+    assert.equal(denied.status,403);
+  });
 });

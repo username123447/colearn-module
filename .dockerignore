@@ -4,5 +4,7 @@
 node_modules
 .DS_Store
 server.test.js
+.idea
+whiteboard-load.mjs
 
 *.dump

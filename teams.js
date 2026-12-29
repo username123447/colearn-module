@@ -1,3 +1,5 @@
+import {registerAnalytics} from './analytics.js';
+import {registerWhiteboard} from './whiteboard.js';
 import {registerEvaluations} from './evaluations.js';
 import {registerKanban} from './kanban.js';
 import {registerChat} from './chat.js';
@@ -24,6 +26,8 @@ export async function teams(query,events) {
       version int DEFAULT 1, created timestamptz DEFAULT now())`
   ]) await query(sql);
 
+  await query('CREATE INDEX IF NOT EXISTS project_items ON shared_items(project,kind,id)');
+  await query('CREATE INDEX IF NOT EXISTS person_projects ON members(person,project)');
   const clean = value => typeof value === 'string' ? value.trim() : '';
   const invalid = res => res.status(400).json({error:'Проверьте введённые данные'});
   const missing = res => res.status(404).json({error:'Проект или запись недоступны'});
@@ -35,6 +39,8 @@ export async function teams(query,events) {
   await registerEvaluations(router,query,events);
   await registerKanban(router,query,events,listShared);
   await registerChat(router,query,events);
+  await registerWhiteboard(router,query,events);
+  registerAnalytics(router,query);
   files(router,query,missing,events);
   router.use('/:project/:section',(req,res,next) => {
     if (!['documents','files'].includes(req.params.section)) return missing(res);

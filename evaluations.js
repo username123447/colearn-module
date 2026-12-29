@@ -23,6 +23,7 @@ export async function registerEvaluations(router,query,events) {
     scores jsonb NOT NULL DEFAULT '{}', comment text NOT NULL DEFAULT '',
     PRIMARY KEY(evaluation,reviewer,target), CHECK(reviewer<>target))`);
 
+  await query('CREATE INDEX IF NOT EXISTS reviews_by_target ON peer_reviews(evaluation,target)');
   const api = express.Router();
   router.use('/:project/evaluations',api);
   api.use((req,res,next)=>req.projectInfo.role==='observer' ? forbidden(res) : next());

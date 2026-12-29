@@ -25,6 +25,7 @@ await query(`CREATE TABLE IF NOT EXISTS sessions (
   digest text PRIMARY KEY, account_id integer REFERENCES accounts ON DELETE CASCADE,
   expires timestamptz NOT NULL
 )`);
+await query('CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires)');
 await query(`CREATE TABLE IF NOT EXISTS entries (
   id serial PRIMARY KEY, account_id integer NOT NULL REFERENCES accounts ON DELETE CASCADE,
   kind text NOT NULL CHECK(kind IN ('notes','tasks')), content text NOT NULL,
@@ -145,5 +146,19 @@ app.use((err,req,res,next) => {
   console.error(err.code || err.name);
   fail(res,500,'Ошибка сервера');
 });
+async function shutdown() {
+  const timeout = setTimeout(()=>process.exit(1),10000);
+  timeout.unref();
+  try {
+    await events.close();
+    if (db instanceof pg.Pool) await db.end();
+    else await db.close();
+  } catch (error) {
+    console.error(error.code || error.name);
+    process.exitCode = 1;
+  }
+}
+process.once('SIGTERM',shutdown);
+process.once('SIGINT',shutdown);
 const port = Number(process.env.PORT || 3000);
 server.listen(port,process.env.BIND_ADDRESS || '127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port)});
