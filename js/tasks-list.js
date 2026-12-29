@@ -130,11 +130,16 @@ function formatTaskDate(value, fullYear) {
 }
 
 
-// Дата для отображения в таблице
 function deadlineLabel(task) {
-    return formatTaskDate(task.dateTo || task.dateFrom, false) || "Нет";
-}
+    const from = formatTaskDate(task.dateFrom, false);
+    const to = formatTaskDate(task.dateTo, false);
 
+    if (from && to) {
+        return `${from} —\n${to}`;
+    }
+
+    return from || to || "Нет";
+}
 
 // Полный дедлайн для боковой панели
 function deadlineFull(task) {

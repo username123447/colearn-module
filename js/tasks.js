@@ -50,6 +50,49 @@ function readTaskFiles(fileList) {
     })));
 }
 
+// Приводим дату к формату системного input[type="date"]
+function toNativeDate(value) {
+    if (!value) return "";
+
+    const text = String(value).trim();
+
+    // Уже правильный формат YYYY-MM-DD
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+        return text;
+    }
+
+    // Старый формат DD.MM.YY или DD.MM.YYYY
+    const match = text.match(
+        /^(\d{2})\.(\d{2})\.(\d{2}|\d{4})$/
+    );
+
+    if (!match) return "";
+
+    const day = match[1];
+    const month = match[2];
+
+    const year = match[3].length === 2
+        ? "20" + match[3]
+        : match[3];
+
+    const date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day)
+    );
+
+    // Проверяем существование даты
+    if (
+        date.getFullYear() !== Number(year) ||
+        date.getMonth() !== Number(month) - 1 ||
+        date.getDate() !== Number(day)
+    ) {
+        return "";
+    }
+
+    return `${year}-${month}-${day}`;
+}
+
 
 function showTaskForm(task) {
 
@@ -68,19 +111,14 @@ function showTaskForm(task) {
                 <div class="task-deadline-row">
                     <label class="task-date">С
                         <input
-                            type="text"
-                            placeholder="ЧЧ.ММ.ГГ"
-                            inputmode="numeric"
-                            maxlength="8"
+                            type="date"
                             class="task-deadline-input"
                         >
                     </label>
+
                     <label class="task-date">До
                         <input
-                            type="text"
-                            placeholder="ЧЧ.ММ.ГГ"
-                            inputmode="numeric"
-                            maxlength="8"
+                            type="date"
                             class="task-deadline-input"
                         >
                     </label>
@@ -115,8 +153,10 @@ function showTaskForm(task) {
 
     if (task) {
         titleInput.value = task.title || "";
-        dateFromInput.value = task.dateFrom || "";
-        dateToInput.value = task.dateTo || "";
+
+        dateFromInput.value = toNativeDate(task.dateFrom);
+        dateToInput.value = toNativeDate(task.dateTo);
+
         descriptionInput.value = task.description || "";
     }
 

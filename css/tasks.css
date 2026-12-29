@@ -109,18 +109,22 @@
     font-weight: 400;
 }
 
-.task-form input[type="text"].task-deadline-input {
-    flex: 1;
+.task-form input[type="date"].task-deadline-input {
+    flex: 1 1 0;
     width: 0;
     min-width: 0;
     max-width: 100%;
+
     height: 58px;
     box-sizing: border-box;
     padding: 0 16px;
+
     border: none;
     border-radius: 9px;
+
     background: var(--notes-button-bg);
     color: var(--notes-button-text);
+
     font-family: inherit;
     font-size: 28px;
 }
@@ -133,6 +137,11 @@
     font-size: 36px;
     color: var(--notes-button-text);
     opacity: 1;
+}
+
+.task-form input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    cursor: pointer;
 }
 
 .task-attach-row {
