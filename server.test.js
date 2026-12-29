@@ -36,6 +36,53 @@ test('registration, persistence, logout and private records', {timeout:60000}, a
     assert.equal(res.status,code,path+' '+method);
     return res.status===204 ? res.headers.get('set-cookie')?.split(';')[0] : res.json();
   }
+  await t.test('Swagger UI, OpenAPI contracts and executable examples',async()=>{
+    const page = await fetch(url+'/api/docs');
+    assert.equal(page.status,200);
+    assert.match(await page.text(),/swagger-ui-bundle\.js/);
+    for (const asset of ['swagger-ui.css','swagger-ui-bundle.js','init.js']) {
+      const resource = await fetch(url+'/api/docs/'+asset);
+      assert.equal(resource.status,200);
+      assert.match(resource.headers.get('content-type'),/css|javascript/);
+      await resource.arrayBuffer();
+    }
+    await call('docs/package.json','GET',{},'',401);
+    const spec = await call('openapi.json');
+    assert.equal(spec.openapi,'3.1.0');
+    assert.equal(spec.components.securitySchemes.session.name,'syncly');
+    assert.deepEqual(spec.security,[{session:[]}]);
+    const operations = new Set();
+    for (const [path,methods] of Object.entries(spec.paths)) {
+      for (const [method,op] of Object.entries(methods)) {
+        assert.ok(!operations.has(op.operationId));
+        operations.add(op.operationId);
+        assert.ok(Object.keys(op.responses).some(code=>code.startsWith('2')));
+        const keys = [...path.matchAll(/\{(\w+)\}/g)].map(match=>match[1]);
+        assert.deepEqual(op.parameters.filter(p=>p.in==='path' && p.required).map(p=>p.name),keys);
+        if (op.security) assert.ok(['/health','/api/login','/api/logout','/api/register'].includes(path));
+        if (method!=='get') assert.ok(op.requestBody.required);
+      }
+    }
+    assert.equal(operations.size,96);
+    const example = (path,method='post')=>spec.paths['/api/'+path][method].requestBody.content['application/json'].example;
+    const cookie = await call('register','POST',example('register'),'',204);
+    assert.equal((await call('profile','GET',{},cookie)).email,example('register').email);
+    const task = await call('tasks','POST',example('tasks'),cookie,201);
+    assert.equal(task.title,example('tasks').title);
+    const upload = spec.paths['/api/tasks/{id}/files'].post;
+    const filename = upload.parameters.find(p=>p.name==='X-File-Name').example;
+    const file = await fetch(url+'/api/tasks/'+task.id+'/files',{method:'POST',headers:{
+      cookie,'X-File-Name':filename,'Content-Type':Object.keys(upload.requestBody.content)[0]
+    },body:'Test'});
+    assert.equal(file.status,201);
+    assert.equal((await file.json()).name,filename);
+    const project = await call('projects','POST',example('projects'),cookie,201);
+    const route = 'projects/'+project.id+'/tasks';
+    const card = await call(route,'POST',example('projects/{project}/tasks'),cookie,201);
+    await call(route+'/'+card.id,'DELETE',example('projects/{project}/tasks/{id}','delete'),cookie);
+    await call('logout','POST',example('logout'),cookie,204);
+    await call('profile','GET',{},cookie,401);
+  });
   const user = {name:'Тест',email:'one@example.org',password:'test-password'};
   await call('profile','GET',{},'',401);
   const a = await call('register','POST',user,'',204);

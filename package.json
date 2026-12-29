@@ -17,7 +17,8 @@
     "express-rate-limit": "^8.7.6",
     "parse5": "^8.1.1",
     "pg": "^8.23.1",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "swagger-ui-dist": "^5.36.0"
   },
   "devDependencies": {
     "socket.io-client": "^4.8.4"

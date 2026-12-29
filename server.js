@@ -1,3 +1,4 @@
+import {registerSwagger} from './swagger.js';
 import {assignedTasks} from './kanban.js';
 import {createServer} from 'node:http';
 import {realtime} from './realtime.js';
@@ -54,6 +55,7 @@ app.use((req,res,next) => {
   res.set('Content-Security-Policy', "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'");
   next();
 });
+registerSwagger(app);
 app.get('/health',async(req,res)=>{await query('SELECT 1');res.json({ok:true})});
 function sessionDigest(header) {
   return hash(header?.match(/(?:^|; *)syncly=([a-f0-9]{64})(?:;|$)/)?.[1] || '');
