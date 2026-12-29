@@ -1,0 +1,247 @@
+/* ========================================
+   ЗАДАЧИ: ФОРМА
+======================================== */
+
+.workspace:has(#my-tasks.active) {
+    height: 100vh;
+}
+
+.workspace:has(#my-tasks.active) .workspace-main {
+    min-height: 0;
+}
+
+.workspace-content:has(#my-tasks.active) {
+    padding: 20px 29px 12px;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+#my-tasks.active {
+    height: 100%;
+    min-height: 0;
+}
+
+#tasks-container {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.task-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: 90px 25px 24px;
+    overflow: auto;
+}
+
+.task-label {
+    color: var(--text);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.task-form input[type="text"],
+.task-form textarea {
+    width: min(710px, 100%);
+    box-sizing: border-box;
+    border: none;
+    border-radius: 9px;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 400;
+}
+
+.task-form input[type="text"] {
+    height: 58px;
+    padding: 0 16px;
+}
+
+.task-form textarea {
+    min-height: 180px;
+    padding: 14px 16px;
+    resize: vertical;
+}
+
+.task-form input::placeholder,
+.task-form textarea::placeholder {
+    color: inherit;
+    opacity: 0.7;
+}
+
+.task-deadline-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(710px, 100%);
+    box-sizing: border-box;
+}
+
+.task-deadline-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.task-date {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    color: var(--text);
+    font-size: 36px;
+    font-weight: 400;
+}
+
+.task-form input[type="text"].task-deadline-input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    height: 58px;
+    box-sizing: border-box;
+    padding: 0 16px;
+    border: none;
+    border-radius: 9px;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    font-family: inherit;
+    font-size: 28px;
+}
+
+:root[data-theme="dark"] .task-form input[type="date"] {
+    color-scheme: dark;
+}
+
+.task-form .task-deadline-input::placeholder {
+    font-size: 36px;
+    color: var(--notes-button-text);
+    opacity: 1;
+}
+
+.task-attach-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.task-attach-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    padding: 0;
+
+    background-color: var(--notes-button-bg);
+    background-image: url("../img/plus-light.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 38px 38px;
+
+    border-radius: 9px;
+    font-size: 0;
+    cursor: pointer;
+}
+
+/* Тёмная тема */
+:root[data-theme="dark"] .task-attach-btn {
+    background-image: url("../img/plus-dark.svg");
+}
+
+.task-attach-btn:hover {
+    background-color: color-mix(in srgb, var(--band) 60%, transparent);
+}
+
+.task-draft-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: min(920px, 100%);
+}
+
+.task-draft-file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 6px 8px 6px 10px;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    border-radius: 9px;
+    font-size: 22px;
+}
+
+.task-draft-file img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.task-draft-file button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    color: var(--notes-button-text);
+    border-radius: 6px;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.task-file-note {
+    margin: 0;
+    min-height: 0;
+    color: var(--text);
+    font-size: 20px;
+}
+
+.task-file-note:empty {
+    display: none;
+}
+
+.task-done-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 158px;
+    height: 38px;
+    padding: 0;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.task-form > .task-label:not(:first-child),
+.task-deadline-block,
+.task-attach-row {
+    margin-top: 24px;
+}
+
+.task-form .task-done-btn {
+    margin-top: 24px;
+}

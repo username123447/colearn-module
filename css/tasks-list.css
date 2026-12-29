@@ -1,0 +1,256 @@
+/* ========================================
+   ЗАДАЧИ: СПИСОК, ПАНЕЛЬ
+======================================== */
+
+.tasks-list {
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 150px 25px 24px;
+}
+
+.tasks-list h1 {
+    margin: 0 0 10px;
+    font-size: 64px;
+    line-height: 80px;
+}
+
+.tasks-table {
+    width: 100%;
+    max-width: 1000px;
+    margin-bottom: 20px;
+    border-collapse: collapse;
+    font-size: 24px;
+    line-height: 30px;
+}
+
+.tasks-table th {
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 36px;
+    text-align: center;
+}
+
+.tasks-table th:nth-child(1) {
+    width: 72%;
+    padding-left: 52px;
+    text-align: left;
+}
+
+.tasks-table th:nth-child(2) { width: 28%; }
+
+.tasks-table td {
+    padding: 9px 9px;
+    vertical-align: middle;
+}
+
+.tasks-table td:first-child {
+    padding-left: 50px;
+}
+
+.task-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.task-check {
+    appearance: none;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    margin-top: 0px;
+    border: 3px solid var(--text);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.task-check:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17.5 19 7' fill='none' stroke='%23252E3F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 26px 26px;
+}
+
+:root[data-theme="dark"] .task-check:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17.5 19 7' fill='none' stroke='%23EEE6D3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.task-check:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+.task-name {
+    height: auto;
+    padding: 0;
+    background: none;
+    color: var(--text);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 24px;
+    line-height: 32px;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.task-name:hover {
+    text-decoration: underline;
+}
+
+.task-deadline {
+    text-align: center;
+    font-size: 24px;
+}
+
+.create-task-btn {
+    width: 360px;
+    height: 55px;
+    margin-top: 16px;
+    padding: 6px 10px;
+    background-color: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    border: none;
+    border-radius: 9px;
+    font-size: 36px ;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.task-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.task-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 21;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: min(705px, 90vw);
+    height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 32px 32px;
+    overflow: auto;
+    background: var(--bg);
+    color: var(--text);
+    border: 4px solid var(--text);
+    font-size: 32px;
+    line-height: 1.25;
+    text-align: left;
+}
+
+.task-panel-row {
+    display: grid;
+    align-items: center;
+    column-gap: 16px;
+    grid-template-columns: 250px minmax(180px, 1fr);
+}
+
+.task-panel-row b,
+.task-files-head b,
+.task-panel label b {
+    font-weight: 700;
+}
+
+.task-chip {
+    display: block;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 140px;
+    padding: 10px 14px;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    border-radius: 9px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.task-panel textarea {
+    width: 100%;
+    min-height: 160px;
+    box-sizing: border-box;
+    padding: 12px;
+    resize: vertical;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    border: none;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 28px;
+}
+
+.task-files-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.task-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.task-file-thumb {
+    width: 92px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.task-file-chip,
+.task-file-empty {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--notes-button-bg);
+    color: var(--notes-button-text);
+    border-radius: 9px;
+    font-size: 22px;
+}
+
+.task-panel-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.task-panel-actions button,
+.task-panel-close {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    background: none;
+    color: var(--text);
+    border-radius: 9px;
+}
+
+.task-panel-actions button:hover,
+.task-panel-close:hover {
+    background-color: color-mix(in srgb, var(--band) 60%, transparent);
+}
+
+.task-panel-actions img {
+    width: 48px;
+    height: 48px;
+}
+
+.task-panel-close {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-size: 36px;
+    line-height: 1;
+}
